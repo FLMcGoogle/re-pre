@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Enabled Readmission Prevention</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #0C2340;
+    --teal:   #00A3AD;
+    --orange: #E87722;
+    --purple: #4A1680;
+    --ltblue: #EBF5F7;
+    --midblue:#F2F7FA;
+    --gray:   #4A5560;
+    --lgray:  #8A9BA8;
+    --accent: #006B73;
+    --green:  #1B5E20;
+    --glight: #E8F5E9;
+    --plight: #F3E8FF;
+    --warn:   #FFF8E1;
+    --white:  #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--white);
+    color: var(--gray);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--navy);
+    padding: 0.6rem 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .nav-brand { color: var(--teal); font-weight: 900; font-size: 1rem; letter-spacing: -0.02em; }
+  .nav-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .chip {
+    font-size: 0.62rem; font-weight: 800; padding: 0.2rem 0.55rem;
+    border-radius: 20px; color: white; white-space: nowrap;
+  }
+  .chip-o { background: var(--orange); }
+  .chip-t { background: var(--teal); }
+  .chip-p { background: var(--purple); }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    padding: 3rem 1.2rem 2rem;
+    position: relative; overflow: hidden;
+    text-align: center;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    background: var(--teal); opacity: 0.08; border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    background: var(--orange); opacity: 0.08; border-radius: 50%;
+  }
+  .hero-illustration { margin: 0 auto 1.5rem; width: 220px; }
+  .hero h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.8rem; font-weight: 900;
+    color: var(--white); line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 span { color: var(--teal); }
+  .hero p {
+    font-size: 0.95rem; color: #D6EEF2; line-height: 1.6;
+    max-width: 520px; margin: 0 auto 1.5rem;
+  }
+  .hero-tags { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .hero-tags span {
+    font-size: 0.72rem; font-weight: 800; padding: 0.3rem 0.8rem;
+    border-radius: 20px; color: white;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 2.5rem 1.2rem; }
+  section:nth-child(even) { background: var(--midblue); }
+
+  .sec-label {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+    color: var(--teal); text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  h2 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.45rem; font-weight: 900; color: var(--navy);
+    line-height: 1.25; margin-bottom: 0.6rem;
+  }
+  h3 { font-size: 1rem; font-weight: 800; color: var(--navy); margin-bottom: 0.35rem; }
+  p { font-size: 0.9rem; line-height: 1.65; color: var(--gray); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    background: var(--navy); border-radius: 12px;
+    padding: 1rem 1.1rem; margin: 1.2rem 0;
+    border-left: 5px solid var(--orange);
+  }
+  .callout p { color: #D6EEF2; font-style: italic; font-size: 0.88rem; }
+  .callout strong { color: var(--orange); }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.75rem; margin: 1.2rem 0;
+  }
+  .metric-card {
+    border-radius: 12px; padding: 1.1rem 0.8rem;
+    text-align: center; color: white;
+  }
+  .metric-card .val {
+    font-size: 1.9rem; font-weight: 900; line-height: 1;
+    display: block; margin-bottom: 0.35rem;
+  }
+  .metric-card .lbl { font-size: 0.72rem; font-weight: 700; opacity: 0.9; line-height: 1.3; }
+
+  /* ── VBC ASIDE ── */
+  .vbc-aside {
+    background: #E3F4F5; border-radius: 12px;
+    border-left: 5px solid var(--teal);
+    padding: 1rem 1.1rem; margin-top: 1.2rem;
+  }
+  .vbc-aside h4 { color: var(--accent); font-size: 0.9rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .vbc-aside p { font-size: 0.85rem; color: var(--gray); }
+
+  /* ── WORKFLOW TABLE ── */
+  .workflow-list { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .workflow-card {
+    background: white; border-radius: 12px;
+    border: 1px solid #D0DDE8;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .wf-stage {
+    background: var(--ltblue);
+    padding: 0.5rem 0.8rem;
+    font-size: 0.78rem; font-weight: 900; color: var(--navy);
+    border-bottom: 1px solid #D0DDE8;
+  }
+  .wf-body { padding: 0.75rem 0.8rem; }
+  .wf-now { margin-bottom: 0.5rem; }
+  .wf-now-label {
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+    color: #C0392B; text-transform: uppercase; margin-bottom: 0.2rem;
+  }
+  .wf-future-label {
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 0.2rem;
+  }
+  .wf-impact-label {
+    font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+    color: var(--orange); text-transform: uppercase; margin-bottom: 0.2rem; margin-top: 0.5rem;
+  }
+  .wf-body p { font-size: 0.82rem; color: var(--gray); }
+  .wf-future p { font-size: 0.82rem; color: var(--accent); }
+  .wf-impact p { font-size: 0.8rem; color: var(--orange); font-weight: 700; }
+
+  /* ── CAPABILITY CARDS ── */
+  .cap-grid { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1rem; }
+  .cap-card {
+    background: white; border-radius: 12px;
+    border: 1px solid #D0DDE8; padding: 0.85rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: flex; align-items: flex-start; gap: 0.75rem;
+  }
+  .cap-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .cap-card h4 { font-size: 0.88rem; font-weight: 800; color: var(--navy); margin-bottom: 0.2rem; }
+  .cap-card p { font-size: 0.8rem; color: var(--gray); }
+  .scope-badge {
+    display: inline-block; font-size: 0.6rem; font-weight: 800;
+    padding: 0.15rem 0.5rem; border-radius: 10px; color: white; margin-bottom: 0.25rem;
+  }
+
+  /* ── PCP SUMMARY ── */
+  .pcp-phases { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+  .pcp-phase {
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .pcp-phase-head {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.88rem; font-weight: 900; color: white;
+  }
+  .pcp-phase-body { background: white; padding: 0.85rem 0.9rem; border: 1px solid #D0DDE8; border-top: none; border-radius: 0 0 12px 12px; }
+  .pcp-phase-body p { font-size: 0.82rem; }
+
+  /* ── EXAMPLE SUMMARY ── */
+  .example-box {
+    background: white; border-radius: 14px;
+    border: 2px solid #D0DDE8; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    margin-top: 1.2rem;
+  }
+  .example-header {
+    background: var(--navy); padding: 0.75rem 1rem; color: white;
+    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em;
+  }
+  .example-row { border-bottom: 1px solid #E8EFF4; display: flex; }
+  .example-row:last-child { border-bottom: none; }
+  .example-row-label {
+    width: 110px; flex-shrink: 0;
+    padding: 0.65rem 0.7rem;
+    font-size: 0.68rem; font-weight: 900; letter-spacing: 0.06em;
+    color: white; text-transform: uppercase;
+    display: flex; align-items: flex-start; justify-content: center;
+    text-align: center; line-height: 1.3;
+  }
+  .example-row-content { flex: 1; padding: 0.65rem 0.75rem; font-size: 0.8rem; color: var(--gray); }
+  .action-list { list-style: none; padding: 0; }
+  .action-list li {
+    padding: 0.3rem 0; font-size: 0.8rem;
+    color: var(--green); font-weight: 700;
+    border-bottom: 1px solid #E8F5E9;
+    display: flex; gap: 0.4rem;
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-num {
+    background: var(--green); color: white;
+    border-radius: 50%; width: 18px; height: 18px;
+    font-size: 0.65rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── DASHBOARD STEPS ── */
+  .dash-steps { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1rem; }
+  .dash-step {
+    display: flex; gap: 0.75rem; align-items: flex-start;
+    background: white; border-radius: 12px;
+    border: 1px solid #D0DDE8; padding: 0.85rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .dash-step-num {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 900; color: white; flex-shrink: 0;
+  }
+  .dash-step h4 { font-size: 0.88rem; font-weight: 800; color: var(--navy); margin-bottom: 0.25rem; }
+  .dash-step p { font-size: 0.8rem; }
+
+  /* ── AGENT FACTORY INTRO ── */
+  .factory-hero {
+    background: linear-gradient(135deg, #100828 0%, #1E0845 60%, #2D0F5C 100%);
+    padding: 2.5rem 1.2rem;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .factory-hero::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: var(--purple); opacity: 0.2; border-radius: 50%;
+  }
+  .factory-hero h2 { color: white; font-size: 1.65rem; }
+  .factory-hero h2 span { color: #D4AAFF; }
+  .factory-hero .sub { color: #D6EEF2; font-style: italic; font-size: 0.95rem; margin: 0.4rem 0 0.8rem; }
+  .factory-hero .badge {
+    display: inline-block; background: var(--orange); color: white;
+    font-size: 0.72rem; font-weight: 900; padding: 0.3rem 0.9rem;
+    border-radius: 20px; margin-bottom: 1rem;
+  }
+  .factory-hero p { color: #D6EEF2; font-size: 0.88rem; line-height: 1.65; max-width: 500px; margin: 0 auto; }
+  .factory-features { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 1.5rem; }
+  .ff-card {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 0.75rem; text-align: left;
+    border-left: 3px solid var(--purple);
+  }
+  .ff-card h4 { color: #D4AAFF; font-size: 0.8rem; font-weight: 800; margin-bottom: 0.25rem; }
+  .ff-card p { color: #D6EEF2; font-size: 0.72rem; }
+
+  /* ── AGENT CARDS ── */
+  .agent-cards { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1rem; }
+  .agent-card {
+    background: white; border-radius: 14px;
+    border: 1px solid #C8A8E8; overflow: hidden;
+    box-shadow: 0 3px 12px rgba(74,22,128,0.1);
+  }
+  .agent-card-head {
+    background: var(--purple); padding: 0.7rem 0.9rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .agent-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); color: white;
+    font-size: 0.85rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .agent-card-head h3 { color: white; font-size: 0.92rem; font-weight: 900; }
+  .agent-card-body { padding: 0.85rem; background: var(--plight); }
+  .agent-trigger {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+    color: var(--orange); text-transform: uppercase; margin-bottom: 0.2rem;
+  }
+  .agent-trigger-text { font-size: 0.8rem; color: var(--gray); margin-bottom: 0.6rem; }
+  .agent-actions-label {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 0.3rem;
+  }
+  .agent-actions { list-style: none; padding: 0; margin-bottom: 0.6rem; }
+  .agent-actions li {
+    font-size: 0.78rem; color: var(--gray); padding: 0.2rem 0;
+    padding-left: 0.8rem; position: relative;
+  }
+  .agent-actions li::before {
+    content: '›'; position: absolute; left: 0;
+    color: var(--purple); font-weight: 900;
+  }
+  .agent-impact {
+    background: var(--purple); border-radius: 8px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.78rem; color: white; font-style: italic;
+  }
+
+  /* ── EPIC AGENTS ── */
+  .epic-agents { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1rem; }
+  .epic-agent {
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .epic-agent-head {
+    padding: 0.6rem 0.9rem; color: white;
+    font-size: 1rem; font-weight: 900;
+  }
+  .epic-agent-body {
+    background: white; border: 1px solid #D0DDE8;
+    border-top: none; padding: 0.75rem 0.9rem;
+    border-radius: 0 0 12px 12px;
+  }
+  .epic-agent-body p { font-size: 0.82rem; }
+
+  /* ── FY27 RECOMMENDATION ── */
+  .fy27-box {
+    background: var(--plight); border-radius: 14px;
+    border-left: 5px solid var(--purple);
+    padding: 1.1rem; margin: 1.2rem 0;
+  }
+  .fy27-box p { font-size: 0.85rem; color: var(--navy); line-height: 1.7; margin-bottom: 0.7rem; }
+  .fy27-box p:last-child { margin-bottom: 0; }
+  .himss-callout {
+    background: var(--navy); border-radius: 12px;
+    border-left: 5px solid var(--orange);
+    padding: 1rem 1.1rem; margin-bottom: 1.2rem;
+  }
+  .himss-callout p { color: white; font-size: 0.85rem; font-style: italic; }
+
+  /* ── NEXT STEPS ── */
+  .next-steps { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+  .next-step {
+    display: flex; gap: 0.7rem; background: white;
+    border-radius: 12px; border: 1px solid #D0DDE8;
+    padding: 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .ns-num {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--purple); color: white;
+    font-size: 0.95rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .next-step h4 { font-size: 0.85rem; font-weight: 800; color: var(--purple); margin-bottom: 0.2rem; }
+  .next-step p { font-size: 0.78rem; }
+
+  /* ── ROADMAP ── */
+  .roadmap { display: flex; flex-direction: column; gap: 0; margin-top: 1rem; }
+  .phase-card { border-radius: 12px; overflow: hidden; margin-bottom: 0.75rem; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+  .phase-head {
+    padding: 0.85rem 1rem; color: white;
+  }
+  .phase-head h3 { font-size: 1rem; font-weight: 900; margin-bottom: 0.15rem; }
+  .phase-head .timing { font-size: 0.75rem; opacity: 0.8; font-style: italic; }
+  .phase-body { background: white; border: 1px solid #D0DDE8; border-top: none; border-radius: 0 0 12px 12px; padding: 0.9rem; }
+  .phase-body ul { list-style: none; padding: 0; }
+  .phase-body li {
+    font-size: 0.82rem; color: var(--gray); padding: 0.28rem 0;
+    padding-left: 1rem; position: relative;
+    border-bottom: 1px dashed #E8EFF4;
+  }
+  .phase-body li:last-child { border-bottom: none; }
+  .phase-body li::before { content: '✦'; position: absolute; left: 0; font-size: 0.5rem; color: var(--teal); top: 0.42rem; }
+
+  /* ── CLOSING ── */
+  .closing {
+    background: var(--ltblue); border-radius: 14px;
+    border-left: 5px solid var(--orange);
+    border-right: 5px solid var(--orange);
+    padding: 1.3rem; margin: 1.2rem 0;
+    text-align: center;
+  }
+  .closing p { font-family: 'Lora', serif; font-style: italic; font-size: 0.95rem; color: var(--navy); line-height: 1.75; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy); padding: 1.5rem 1.2rem;
+    text-align: center; color: #D6EEF2; font-size: 0.75rem;
+  }
+  footer a { color: #D6EEF2; text-decoration: none; font-weight: 700; }
+
+  /* ── TOC / SCROLL NAV ── */
+  .toc { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.8rem 1.2rem; background: var(--navy); scrollbar-width: none; }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a {
+    white-space: nowrap; font-size: 0.72rem; font-weight: 800;
+    color: #D6EEF2; text-decoration: none;
+    padding: 0.3rem 0.7rem; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: all 0.2s;
+  }
+  .toc a:hover { background: var(--teal); color: white; border-color: var(--teal); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.6s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+
+  @media (min-width: 640px) {
+    .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+    .factory-features { grid-template-columns: repeat(3, 1fr); }
+    h2 { font-size: 1.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">AI Readmission Prevention</span>
+  <div class="nav-chips">
+    <span class="chip chip-o">CEO Priority</span>
+    <span class="chip chip-t">VBC Aligned</span>
+    <span class="chip chip-p">FY27</span>
+  </div>
+</nav>
+
+<!-- SCROLL TOC -->
+<div class="toc">
+  <a href="#challenge">Challenge</a>
+  <a href="#workflow">Workflow</a>
+  <a href="#capabilities">Capabilities</a>
+  <a href="#pcp-summary">PCP Summary</a>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#agents">Agent Factory</a>
+  <a href="#roadmap">Roadmap</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <!-- Cartoony doctor + patient SVG illustration -->
+  <div class="hero-illustration">
+    <svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background circle -->
+      <circle cx="110" cy="90" r="85" fill="#00A3AD" opacity="0.12"/>
+      
+      <!-- Doctor (left) -->
+      <!-- Body -->
+      <rect x="28" y="85" width="46" height="58" rx="10" fill="#FFFFFF"/>
+      <!-- White coat lapels -->
+      <rect x="28" y="85" width="46" height="58" rx="10" fill="#EBF5F7"/>
+      <polygon points="51,85 40,85 36,105" fill="white"/>
+      <polygon points="51,85 62,85 66,105" fill="white"/>
+      <!-- Stethoscope -->
+      <path d="M38 95 Q35 110 42 115 Q48 118 52 113 Q56 108 53 103" stroke="#E87722" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="42" cy="115" r="4" fill="#E87722"/>
+      <!-- Head -->
+      <circle cx="51" cy="68" r="20" fill="#FDEBD0"/>
+      <!-- Hair -->
+      <ellipse cx="51" cy="52" rx="20" ry="10" fill="#4A2C0A"/>
+      <!-- Eyes -->
+      <circle cx="44" cy="66" r="2.5" fill="#2C1810"/>
+      <circle cx="58" cy="66" r="2.5" fill="#2C1810"/>
+      <!-- Smile -->
+      <path d="M45 73 Q51 79 57 73" stroke="#C0786A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Clipboard -->
+      <rect x="62" y="95" width="18" height="22" rx="3" fill="#E8EFF4"/>
+      <rect x="64" y="100" width="14" height="2" rx="1" fill="#8A9BA8"/>
+      <rect x="64" y="104" width="10" height="2" rx="1" fill="#8A9BA8"/>
+      <rect x="64" y="108" width="12" height="2" rx="1" fill="#8A9BA8"/>
+      <!-- Pen -->
+      <rect x="74" y="93" width="3" height="12" rx="1.5" fill="#E87722" transform="rotate(20,75.5,99)"/>
+      <!-- Legs -->
+      <rect x="34" y="138" width="14" height="24" rx="7" fill="#2C5282"/>
+      <rect x="52" y="138" width="14" height="24" rx="7" fill="#2C5282"/>
+      <!-- Shoes -->
+      <ellipse cx="41" cy="163" rx="9" ry="5" fill="#1A202C"/>
+      <ellipse cx="59" cy="163" rx="9" ry="5" fill="#1A202C"/>
+
+      <!-- Patient (right, sitting) -->
+      <!-- Hospital bed suggested by rectangle -->
+      <rect x="125" y="128" width="72" height="16" rx="5" fill="#B0D8DC"/>
+      <rect x="130" y="108" width="60" height="25" rx="8" fill="#E8F4F8"/>
+      <!-- Pillow -->
+      <ellipse cx="158" cy="112" rx="22" ry="10" fill="white"/>
+      <!-- Patient body -->
+      <rect x="138" y="108" width="40" height="30" rx="8" fill="#FEF3E2"/>
+      <!-- Patient head -->
+      <circle cx="158" cy="92" r="18" fill="#FDEBD0"/>
+      <!-- Hair -->
+      <ellipse cx="158" cy="77" rx="18" ry="9" fill="#8B4513"/>
+      <!-- Eyes (slightly tired) -->
+      <path d="M150 90 Q152 88 154 90" stroke="#2C1810" stroke-width="2" fill="none"/>
+      <path d="M162 90 Q164 88 166 90" stroke="#2C1810" stroke-width="2" fill="none"/>
+      <!-- Slight worried mouth -->
+      <path d="M153 97 Q158 95 163 97" stroke="#C0786A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <!-- Hospital gown dots -->
+      <circle cx="149" cy="115" r="2" fill="#00A3AD" opacity="0.5"/>
+      <circle cx="155" cy="120" r="2" fill="#00A3AD" opacity="0.5"/>
+      <circle cx="161" cy="115" r="2" fill="#00A3AD" opacity="0.5"/>
+      <circle cx="167" cy="120" r="2" fill="#00A3AD" opacity="0.5"/>
+      <!-- IV line -->
+      <line x1="178" y1="78" x2="170" y2="108" stroke="#8A9BA8" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <rect x="174" y="62" width="10" height="18" rx="5" fill="#EBF5F7" stroke="#8A9BA8" stroke-width="1.5"/>
+      <!-- IV stand -->
+      <line x1="190" y1="58" x2="190" y2="140" stroke="#8A9BA8" stroke-width="2.5"/>
+      <line x1="182" y1="58" x2="198" y2="58" stroke="#8A9BA8" stroke-width="2.5"/>
+      
+      <!-- Floating heart/pulse -->
+      <path d="M95 40 C95 35 88 30 85 37 C82 30 75 35 75 40 C75 50 85 58 85 58 C85 58 95 50 95 40Z" fill="#E87722" opacity="0.85"/>
+      <!-- Pulse line coming from patient -->
+      <polyline points="100,68 107,68 111,55 115,80 119,65 123,68 130,68" stroke="#00A3AD" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <h1 class="fade-up">AI-Enabled <span>Readmission</span><br>Prevention Strategy</h1>
+  <p class="fade-up delay-1">Epic Generative AI · Agent Factory · Real workflows for real patients — including those without an established care relationship.</p>
+  <div class="hero-tags fade-up delay-2">
+    <span style="background:var(--orange)">CEO Priority</span>
+    <span style="background:var(--teal)">VBC Aligned</span>
+    <span style="background:var(--purple)">FY27 Investment</span>
+    <span style="background:var(--accent)">Epic Gen AI</span>
+  </div>
+</div>
+
+<!-- SECTION 1: THE CHALLENGE -->
+<section id="challenge">
+  <div class="sec-label">The Problem</div>
+  <h2>Why Readmissions Remain a Hard Problem</h2>
+
+  <!-- Cartoony illustration: patient going home alone -->
+  <svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;display:block;margin:1rem auto;">
+    <!-- Road -->
+    <rect x="0" y="90" width="300" height="30" fill="#E8EFF4"/>
+    <rect x="130" y="103" width="40" height="4" rx="2" fill="white"/>
+    <!-- House -->
+    <polygon points="230,40 200,70 260,70" fill="#E87722" opacity="0.8"/>
+    <rect x="205" y="70" width="50" height="30" fill="#F2F7FA" stroke="#D0DDE8"/>
+    <rect x="222" y="82" width="14" height="18" rx="2" fill="#8A9BA8"/>
+    <!-- Lonely patient walking -->
+    <circle cx="80" cy="72" r="12" fill="#FDEBD0"/>
+    <ellipse cx="80" cy="62" rx="12" ry="6" fill="#8B4513"/>
+    <rect x="68" y="82" width="24" height="18" rx="5" fill="#EBF5F7"/>
+    <!-- Hospital gown dots -->
+    <circle cx="76" cy="88" r="1.5" fill="#00A3AD" opacity="0.5"/>
+    <circle cx="83" cy="91" r="1.5" fill="#00A3AD" opacity="0.5"/>
+    <!-- Worried face -->
+    <circle cx="75" cy="70" r="1.5" fill="#2C1810"/>
+    <circle cx="85" cy="70" r="1.5" fill="#2C1810"/>
+    <path d="M76 76 Q80 74 84 76" stroke="#C0786A" stroke-width="1.5" fill="none"/>
+    <!-- Legs walking -->
+    <rect x="70" y="98" width="9" height="14" rx="4" fill="#2C5282" transform="rotate(-8,74.5,105)"/>
+    <rect x="82" y="98" width="9" height="14" rx="4" fill="#2C5282" transform="rotate(8,86.5,105)"/>
+    <!-- Thought bubble: question marks -->
+    <circle cx="105" cy="52" r="4" fill="#EBF5F7" stroke="#D0DDE8"/>
+    <circle cx="115" cy="44" r="6" fill="#EBF5F7" stroke="#D0DDE8"/>
+    <circle cx="128" cy="36" r="9" fill="#EBF5F7" stroke="#D0DDE8"/>
+    <text x="124" y="40" font-size="10" fill="#E87722" font-weight="bold">?</text>
+    <!-- No connection symbol -->
+    <line x1="155" y1="45" x2="195" y2="45" stroke="#C0392B" stroke-width="2" stroke-dasharray="5,3"/>
+    <line x1="190" y1="40" x2="200" y2="50" stroke="#C0392B" stroke-width="2"/>
+    <line x1="190" y1="50" x2="200" y2="40" stroke="#C0392B" stroke-width="2"/>
+    <!-- Caption -->
+    <text x="150" y="75" font-size="8" fill="#8A9BA8" font-family="sans-serif">No PCP. No MyChart. No follow-up.</text>
+  </svg>
+
+  <p>Preventable readmissions cost the U.S. healthcare system over $26 billion annually. The core challenge is structural: <strong>the majority of readmitted patients are not established outpatient patients at the discharging system.</strong> They leave without a care management relationship, without patient portal access, and often with untreated social barriers that never made it into discrete data fields.</p>
+
+  <div class="callout">
+    <p><strong>Critical Reality:</strong> Strategy must be built for the non-affiliated patient first — the one with no care manager, no MyChart, and a transportation barrier buried in a nursing note nobody re-read at discharge.</p>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card" style="background:var(--teal)">
+      <span class="val">~3.5M</span>
+      <span class="lbl">Preventable U.S. Readmissions/Year</span>
+    </div>
+    <div class="metric-card" style="background:var(--navy)">
+      <span class="val">$26B+</span>
+      <span class="lbl">Annual System Cost Burden</span>
+    </div>
+    <div class="metric-card" style="background:var(--orange)">
+      <span class="val">15–20%</span>
+      <span class="lbl">National 30-Day Readmission Rate</span>
+    </div>
+    <div class="metric-card" style="background:var(--accent)">
+      <span class="val">1 in 5</span>
+      <span class="lbl">Medicare Patients Readmitted ≤30 Days</span>
+    </div>
+  </div>
+
+  <div class="vbc-aside">
+    <h4>📊 Value-Based Care Alignment</h4>
+    <p>Every readmission prevention gain directly improves VBC performance — lower MSSP shared loss risk, improved HEDIS composite scores, and reduced CMS HRRP penalty exposure. SDOH extraction and structured discharge documentation also improve risk adjustment accuracy, ensuring correct compensation for patient complexity. <strong>This strategy is not parallel to VBC — it is VBC.</strong></p>
+  </div>
+</section>
+
+<!-- SECTION 2: WORKFLOW TRANSFORMATION -->
+<section id="workflow">
+  <div class="sec-label">The Transformation</div>
+  <h2>Current Workflow vs. AI-Augmented Future</h2>
+  <p>Focused on non-affiliated ambulatory patients — the highest-risk, least-supported cohort in the readmission population.</p>
+
+  <div class="workflow-list">
+
+    <div class="workflow-card">
+      <div class="wf-stage">🔍 Chart Review at Admission</div>
+      <div class="wf-body">
+        <div class="wf-now">
+          <div class="wf-now-label">❌ Current</div>
+          <p>30–40 min manual review across H&P, progress notes, consults. High-risk flags frequently missed in dense narrative.</p>
+        </div>
+        <div class="wf-future">
+          <div class="wf-future-label">✅ AI-Augmented</div>
+          <p>Inpatient Insights + Synopsis Insights auto-generate a structured briefing in one view — diagnoses, unresolved concerns, med changes.</p>
+        </div>
+        <div class="wf-impact">
+          <div class="wf-impact-label">→ Readmission Impact</div>
+          <p>Earlier TCM identification. More time to close gaps before discharge.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-stage">🏠 SDOH Identification</div>
+      <div class="wf-body">
+        <div class="wf-now">
+          <div class="wf-now-label">❌ Current</div>
+          <p>Transportation barriers, food insecurity, caregiver gaps buried in scattered nursing notes or undocumented entirely. Missed at discharge.</p>
+        </div>
+        <div class="wf-future">
+          <div class="wf-future-label">✅ AI-Augmented</div>
+          <p>Extract SDOH from Notes surfaces barriers across ALL note types automatically. Visible before the patient leaves.</p>
+        </div>
+        <div class="wf-impact">
+          <div class="wf-impact-label">→ Readmission Impact</div>
+          <p>Treats the actual cause of readmission. Highest-ROI feature for non-affiliated patients.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-stage">📄 Discharge Documentation</div>
+      <div class="wf-body">
+        <div class="wf-now">
+          <div class="wf-now-label">❌ Current</div>
+          <p>Physician dictates hospital course from memory. Quality varies. Non-affiliated PCP receives an incomplete summary.</p>
+        </div>
+        <div class="wf-future">
+          <div class="wf-future-label">✅ AI-Augmented</div>
+          <p>Draft Hospital Course generates a structured AI-drafted narrative from the actual record. For non-affiliated patients, this IS the PCP brief.</p>
+        </div>
+        <div class="wf-impact">
+          <div class="wf-impact-label">→ Readmission Impact</div>
+          <p>Higher-quality discharge summaries = better community PCP continuity at zero additional infrastructure cost.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-stage">📋 Patient Instructions</div>
+      <div class="wf-body">
+        <div class="wf-now">
+          <div class="wf-now-label">❌ Current</div>
+          <p>Generic template printouts. Rarely tailored to this patient's diagnoses, medications, or literacy level. Frequently misunderstood.</p>
+        </div>
+        <div class="wf-future">
+          <div class="wf-future-label">✅ AI-Augmented</div>
+          <p>Draft Patient Instructions generates personalized plain-language instructions tied to this patient's actual record.</p>
+        </div>
+        <div class="wf-impact">
+          <div class="wf-impact-label">→ Readmission Impact</div>
+          <p>Poor comprehension of discharge instructions is a documented root cause of preventable readmissions.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-stage">🎯 TCM Prioritization</div>
+      <div class="wf-body">
+        <div class="wf-now">
+          <div class="wf-now-label">❌ Current</div>
+          <p>Care manager manually sorts patient lists each morning. High-risk patients identified by gut feel. Reactive outreach.</p>
+        </div>
+        <div class="wf-future">
+          <div class="wf-future-label">✅ AI-Augmented</div>
+          <p>TOC Management Insights + Dashboard Insights surface highest-risk patients with AI-generated reasoning every morning.</p>
+        </div>
+        <div class="wf-impact">
+          <div class="wf-impact-label">→ Readmission Impact</div>
+          <p>Finite care manager time directed to highest-risk unaffiliated patients first — not whoever is at the top of the list.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-stage">📞 Follow-up Coordination</div>
+      <div class="wf-body">
+        <div class="wf-now">
+          <div class="wf-now-label">❌ Current</div>
+          <p>For non-affiliated patients, PCP identity is unknown — discovered at time of call attempt. SNF/home health hand-offs by fax.</p>
+        </div>
+        <div class="wf-future">
+          <div class="wf-future-label">✅ AI-Augmented</div>
+          <p>Referral Consult Insights improves post-acute hand-offs. Context-Driven In Basket pre-loads chart on any inbound patient contact.</p>
+        </div>
+        <div class="wf-impact">
+          <div class="wf-impact-label">→ Readmission Impact</div>
+          <p>7-day PCP follow-up is one of the strongest evidence-based readmission prevention predictors.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SECTION 3: CAPABILITIES -->
+<section id="capabilities">
+  <div class="sec-label">Available Now</div>
+  <h2>Epic Gen AI Capabilities: Activatable Today</h2>
+  <p>All features below are included in the Epic Generative AI Jump Start Cloud Infrastructure Package.</p>
+
+  <div class="cap-grid">
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#FFF3E0">🏥</div>
+      <div>
+        <span class="scope-badge" style="background:var(--orange)">Inpatient only</span>
+        <h4>Inpatient Insights</h4>
+        <p>AI-structured briefing of hospitalization complexity, unresolved concerns, and care gaps. Replaces multi-tab chart review.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">🏠</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>Extract SDOH from Notes</h4>
+        <p>Surfaces transportation, food, housing, caregiver, and financial barriers from anywhere in narrative notes. Highest-impact feature for non-affiliated patients.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#FFF3E0">📄</div>
+      <div>
+        <span class="scope-badge" style="background:var(--orange)">Inpatient only</span>
+        <h4>Draft Hospital Course</h4>
+        <p>AI-drafted hospitalization narrative for physician review. For non-affiliated patients, this functions as the structured PCP hand-off at zero additional infrastructure cost.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">📋</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>Draft Patient Instructions</h4>
+        <p>Personalized plain-language discharge instructions from the patient's actual record. Addresses comprehension-related readmissions directly.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">🎯</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>TOC Management Insights</h4>
+        <p>AI prioritization of post-discharge follow-up list with risk reasoning. Transforms care manager workflow from sorting to direct action.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">📊</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>Dashboard Insights</h4>
+        <p>Plain-language morning briefing from the risk dashboard: how many high-risk discharges, how many gaps, where to focus today. Automated.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">🔍</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>Synopsis Insights</h4>
+        <p>Longitudinal patient summary from the full record. Full picture for complex patients without re-reading everything.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">💬</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>Context-Driven In Basket Insights</h4>
+        <p>Pre-loaded chart summary for any inbound patient contact. Care managers respond to non-affiliated patients without full chart re-review.</p>
+      </div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon" style="background:#E3F4F5">🤝</div>
+      <div>
+        <span class="scope-badge" style="background:var(--teal)">All patients</span>
+        <h4>Referral Consult Insights</h4>
+        <p>AI synthesis of referral context for SNFs, home health, and rehab. Receiving providers get actionable intelligence, not just a fax cover sheet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: PCP SUMMARY -->
+<section id="pcp-summary">
+  <div class="sec-label">The Hand-off</div>
+  <h2>The PCP Transition Summary</h2>
+
+  <!-- Cartoony doctor sending info illustration -->
+  <svg viewBox="0 0 280 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;margin:1rem auto;">
+    <!-- Sending doctor -->
+    <circle cx="42" cy="42" r="16" fill="#FDEBD0"/>
+    <ellipse cx="42" cy="29" rx="16" ry="8" fill="#4A2C0A"/>
+    <circle cx="36" cy="40" r="2" fill="#2C1810"/>
+    <circle cx="48" cy="40" r="2" fill="#2C1810"/>
+    <path d="M37 47 Q42 52 47 47" stroke="#C0786A" stroke-width="1.5" fill="none"/>
+    <rect x="24" y="57" width="36" height="30" rx="8" fill="#EBF5F7"/>
+    <!-- Document in hand -->
+    <rect x="55" y="60" width="20" height="25" rx="3" fill="white" stroke="#D0DDE8"/>
+    <rect x="57" y="65" width="16" height="2" rx="1" fill="#8A9BA8"/>
+    <rect x="57" y="69" width="12" height="2" rx="1" fill="#8A9BA8"/>
+    <rect x="57" y="73" width="14" height="2" rx="1" fill="#E87722"/>
+    
+    <!-- Arrow/send animation path -->
+    <path d="M78 72 Q140 50 200 72" stroke="#00A3AD" stroke-width="2.5" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+    <polygon points="196,65 210,72 196,79" fill="#00A3AD"/>
+    
+    <!-- Receiving PCP -->
+    <circle cx="236" cy="42" r="16" fill="#FDEBD0"/>
+    <ellipse cx="236" cy="29" rx="16" ry="8" fill="#654321"/>
+    <circle cx="230" cy="40" r="2" fill="#2C1810"/>
+    <circle cx="242" cy="40" r="2" fill="#2C1810"/>
+    <path d="M231 47 Q236 51 241 47" stroke="#C0786A" stroke-width="1.5" fill="none"/>
+    <rect x="218" y="57" width="36" height="30" rx="8" fill="#E3F4F5"/>
+    <!-- Stethoscope -->
+    <path d="M225 67 Q222 76 228 80 Q233 83 237 79" stroke="#E87722" stroke-width="2" fill="none"/>
+    <circle cx="228" cy="80" r="3" fill="#E87722"/>
+    <!-- Happy reaction -->
+    <circle cx="255" cy="38" r="8" fill="#FFF8E1" stroke="#E87722" stroke-width="1.5"/>
+    <text x="251" y="42" font-size="9" fill="#E87722">👍</text>
+  </svg>
+
+  <p>One of the most impactful readmission prevention interventions is ensuring the receiving primary care provider has <strong>actionable information before the patient arrives</strong> — not a 15-page discharge summary they don't have time to read.</p>
+
+  <div class="pcp-phases">
+    <div class="pcp-phase">
+      <div class="pcp-phase-head" style="background:var(--teal)">Phase 1 — Available Now</div>
+      <div class="pcp-phase-body">
+        <h4>How it works today</h4>
+        <p>The AI-drafted Hospital Course + SDOH Extraction + AI Text Assistant produce this summary using tools available right now. No new infrastructure. Physician reviews and approves — it travels with the patient as the structured community hand-off.</p>
+      </div>
+    </div>
+    <div class="pcp-phase">
+      <div class="pcp-phase-head" style="background:var(--navy)">Phase 2 — 6–12 Months</div>
+      <div class="pcp-phase-body">
+        <h4>Direct Messaging Exploration</h4>
+        <p>Epic's built-in Direct Messaging infrastructure enables electronic delivery to community PCPs with Direct addresses. No new vendor or data pipeline required.</p>
+      </div>
+    </div>
+    <div class="pcp-phase">
+      <div class="pcp-phase-head" style="background:var(--purple)">Phase 3 — FY27</div>
+      <div class="pcp-phase-body">
+        <h4>Automated via Agent Factory</h4>
+        <p>The PCP Brief Delivery Agent automates generation and delivery at discharge. Requires data governance approval — groundwork starts now.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><strong>💡 Key Insight:</strong> The Draft Hospital Course — available today — closes ~70% of the value gap that the automated brief would address, at zero additional infrastructure cost. Phase 1 is not a consolation prize. It is the right starting point.</p>
+  </div>
+
+  <!-- EXAMPLE SUMMARY -->
+  <div class="sec-label" style="margin-top:1.5rem">Illustrative Example</div>
+  <h3>Sample PCP Transition Summary</h3>
+  <p style="margin-bottom:0.5rem;font-size:0.82rem;color:var(--lgray)">Producible today with Epic Gen AI · James R., 68M · CHF Exacerbation</p>
+
+  <div class="example-box">
+    <div class="example-header">PATIENT TRANSITION SUMMARY — Confidential</div>
+
+    <div class="example-row">
+      <div class="example-row-label" style="background:var(--navy)">PATIENT</div>
+      <div class="example-row-content">James R., 68M &nbsp;|&nbsp; Discharged: May 7, 2026 &nbsp;|&nbsp; LOS: 4 days &nbsp;|&nbsp; Unit: 4 South (Cardiac)</div>
+    </div>
+    <div class="example-row">
+      <div class="example-row-label" style="background:var(--navy)">ADMISSION DX</div>
+      <div class="example-row-content">Acute decompensated heart failure (HFrEF, EF 30%). Secondary: hypertensive urgency, AKI (resolved).</div>
+    </div>
+    <div class="example-row">
+      <div class="example-row-label" style="background:var(--navy)">HOSPITAL COURSE</div>
+      <div class="example-row-content">Admitted via ED with 4-day progressive dyspnea and 8 lb weight gain. Diuresed with IV Lasix (200mg over 3 days). BNP trended 2,840 → 680. AKI resolved. Cardiology recommended uptitration of carvedilol and addition of sacubitril/valsartan as outpatient.</div>
+    </div>
+    <div class="example-row">
+      <div class="example-row-label" style="background:var(--accent)">MED CHANGES</div>
+      <div class="example-row-content" style="background:var(--ltblue)">INCREASED: Carvedilol 6.25mg → 12.5mg BID &nbsp;·&nbsp; NEW: Furosemide 40mg daily (was 20mg) &nbsp;·&nbsp; PENDING: Initiate sacubitril/valsartan per cardiology</div>
+    </div>
+    <div class="example-row">
+      <div class="example-row-label" style="background:var(--orange)">UNRESOLVED</div>
+      <div class="example-row-content" style="background:var(--warn)">
+        • Sacubitril/valsartan not started — requires outpatient titration<br>
+        • Renal function recheck in 5–7 days (Cr 1.4 at discharge, baseline 1.1)<br>
+        • Not yet enrolled in heart failure disease management program — referral placed
+      </div>
+    </div>
+    <div class="example-row">
+      <div class="example-row-label" style="background:var(--orange)">SDOH FLAGS</div>
+      <div class="example-row-content" style="background:var(--warn)">
+        • Transportation barrier — relies on neighbor unavailable weekdays; <strong>telehealth preferred</strong><br>
+        • Lives alone; daughter in Tampa as emergency contact only<br>
+        • Low health literacy — simplified instructions provided
+      </div>
+    </div>
+    <div class="example-row" style="background:var(--glight)">
+      <div class="example-row-label" style="background:var(--green)">ACTION ITEMS FOR PCP</div>
+      <div class="example-row-content">
+        <ul class="action-list">
+          <li><span class="action-num">1</span>Schedule follow-up within 5–7 days — telehealth preferred (transportation barrier documented)</li>
+          <li><span class="action-num">2</span>Recheck BMP in 5–7 days — assess renal function and potassium (Cr 1.4 at discharge)</li>
+          <li><span class="action-num">3</span>Assess readiness to initiate sacubitril/valsartan per cardiology recommendation</li>
+          <li><span class="action-num">4</span>Confirm daily weight monitoring — call if &gt;3 lb/24hrs or &gt;5 lb/week</li>
+          <li><span class="action-num">5</span>Verify patient was contacted by heart failure care management team</li>
+          <li><span class="action-num">6</span>Review medication adherence — new Furosemide dose and Carvedilol uptitration both need confirmation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: RISK DASHBOARD -->
+<section id="dashboard">
+  <div class="sec-label">Operations</div>
+  <h2>The Readmission Risk Dashboard</h2>
+
+  <!-- Dashboard illustration -->
+  <svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:360px;display:block;margin:1rem auto;">
+    <!-- Monitor frame -->
+    <rect x="20" y="10" width="200" height="120" rx="8" fill="#0C2340"/>
+    <rect x="26" y="16" width="188" height="100" rx="5" fill="#0E2A50"/>
+    <!-- Stand -->
+    <rect x="108" y="130" width="24" height="12" rx="3" fill="#8A9BA8"/>
+    <rect x="90" y="140" width="60" height="6" rx="3" fill="#8A9BA8"/>
+    <!-- Header bar -->
+    <rect x="26" y="16" width="188" height="18" rx="5" fill="#00A3AD"/>
+    <text x="32" y="28" font-size="7" fill="white" font-weight="bold">Readmission Risk Dashboard</text>
+    <circle cx="205" cy="25" r="4" fill="#E87722"/>
+    <!-- Risk bars -->
+    <rect x="32" y="44" width="55" height="8" rx="2" fill="#C0392B" opacity="0.85"/>
+    <text x="91" y="51" font-size="6" fill="#8A9BA8">High Risk (14)</text>
+    <rect x="32" y="56" width="40" height="8" rx="2" fill="#E87722" opacity="0.85"/>
+    <text x="76" y="63" font-size="6" fill="#8A9BA8">No PCP (6)</text>
+    <rect x="32" y="68" width="28" height="8" rx="2" fill="#F39C12" opacity="0.85"/>
+    <text x="64" y="75" font-size="6" fill="#8A9BA8">Transport (3)</text>
+    <rect x="32" y="80" width="20" height="8" rx="2" fill="#27AE60" opacity="0.85"/>
+    <text x="56" y="87" font-size="6" fill="#8A9BA8">Low Risk (12)</text>
+    <!-- AI briefing box -->
+    <rect x="140" y="38" width="68" height="70" rx="4" fill="#1E3A5F"/>
+    <text x="146" y="49" font-size="5.5" fill="#00A3AD" font-weight="bold">AI MORNING BRIEF</text>
+    <text x="146" y="58" font-size="5" fill="#D6EEF2">14 high-risk today.</text>
+    <text x="146" y="66" font-size="5" fill="#D6EEF2">6 have no PCP.</text>
+    <text x="146" y="74" font-size="5" fill="#D6EEF2">3 transport barriers.</text>
+    <text x="146" y="82" font-size="5" fill="#D6EEF2">2 med complexity.</text>
+    <rect x="146" y="90" width="56" height="12" rx="3" fill="#E87722"/>
+    <text x="155" y="99" font-size="5.5" fill="white" font-weight="bold">View TCM Queue →</text>
+    <!-- Care manager cartoon looking at screen -->
+    <circle cx="256" cy="42" r="14" fill="#FDEBD0"/>
+    <ellipse cx="256" cy="31" rx="14" ry="7" fill="#2C1810"/>
+    <circle cx="250" cy="40" r="2" fill="#2C1810"/>
+    <circle cx="262" cy="40" r="2" fill="#2C1810"/>
+    <path d="M251 47 Q256 51 261 47" stroke="#C0786A" stroke-width="1.5" fill="none"/>
+    <rect x="242" y="55" width="30" height="25" rx="6" fill="#EBF5F7"/>
+    <!-- Thought bubble: checkmark -->
+    <circle cx="248" cy="80" r="3" fill="#E8F5E9" stroke="#27AE60"/>
+    <circle cx="244" cy="87" r="4" fill="#E8F5E9" stroke="#27AE60"/>
+    <circle cx="240" cy="96" r="6" fill="#E8F5E9" stroke="#27AE60"/>
+    <text x="237" y="100" font-size="7" fill="#27AE60" font-weight="bold">✓</text>
+  </svg>
+
+  <p>The Readmission Risk Dashboard is <strong>not a new application or vendor product</strong> — it is a configured Epic list view built on top of risk scoring infrastructure already present in Healthy Planet.</p>
+
+  <div class="dash-steps">
+    <div class="dash-step">
+      <div class="dash-step-num" style="background:var(--teal)">1</div>
+      <div>
+        <h4>Confirm the Risk Model</h4>
+        <p>Verify whether LACE score or Epic's native readmission risk model is active in Healthy Planet. Confirm with Epic analysts whether scores are surfacing or running silently. One meeting.</p>
+      </div>
+    </div>
+    <div class="dash-step">
+      <div class="dash-step-num" style="background:var(--navy)">2</div>
+      <div>
+        <h4>Build the List View</h4>
+        <p>Create an Epic Reporting Workbench showing: patient, unit, discharge date, risk score, SDOH flags, PCP identified (Y/N), follow-up scheduled (Y/N). Standard informaticist build — 2–4 weeks.</p>
+      </div>
+    </div>
+    <div class="dash-step">
+      <div class="dash-step-num" style="background:var(--teal)">3</div>
+      <div>
+        <h4>Enable Dashboard Insights</h4>
+        <p>Once the list view exists, Dashboard Insights is a configuration step on top of it. AI generates the plain-language morning briefing automatically. No rebuild required.</p>
+      </div>
+    </div>
+    <div class="dash-step">
+      <div class="dash-step-num" style="background:var(--navy)">4</div>
+      <div>
+        <h4>Connect to TCM Workqueue</h4>
+        <p>High-risk score + no follow-up + SDOH flag = auto-populate TCM outreach workqueue. The care manager works the queue. The AI generated the prioritization. This closes the loop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: AGENT FACTORY -->
+<div class="factory-hero" id="agents">
+  <!-- Robot/agent SVG illustration -->
+  <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" style="width:180px;margin:0 auto 1.2rem;display:block;">
+    <!-- Glow -->
+    <circle cx="100" cy="80" r="70" fill="#4A1680" opacity="0.2"/>
+    <!-- Robot body -->
+    <rect x="60" y="75" width="80" height="60" rx="12" fill="#1E0845"/>
+    <rect x="60" y="75" width="80" height="60" rx="12" fill="none" stroke="#8B5CF6" stroke-width="2"/>
+    <!-- Chest display -->
+    <rect x="70" y="85" width="60" height="30" rx="6" fill="#2D0F5C"/>
+    <rect x="73" y="88" width="24" height="3" rx="1" fill="#00A3AD" opacity="0.8"/>
+    <rect x="73" y="93" width="18" height="3" rx="1" fill="#E87722" opacity="0.8"/>
+    <rect x="73" y="98" width="21" height="3" rx="1" fill="#8B5CF6" opacity="0.8"/>
+    <rect x="73" y="103" width="15" height="3" rx="1" fill="#00A3AD" opacity="0.5"/>
+    <!-- Buttons -->
+    <circle cx="110" cy="92" r="5" fill="#E87722"/>
+    <circle cx="110" cy="104" r="5" fill="#00A3AD"/>
+    <text x="107" y="95" font-size="6" fill="white" font-weight="bold">▶</text>
+    <!-- Arms -->
+    <rect x="28" y="80" width="28" height="14" rx="7" fill="#1E0845" stroke="#8B5CF6" stroke-width="1.5"/>
+    <rect x="144" y="80" width="28" height="14" rx="7" fill="#1E0845" stroke="#8B5CF6" stroke-width="1.5"/>
+    <!-- Hands -->
+    <circle cx="30" cy="87" r="8" fill="#2D0F5C" stroke="#8B5CF6" stroke-width="1.5"/>
+    <circle cx="170" cy="87" r="8" fill="#2D0F5C" stroke="#8B5CF6" stroke-width="1.5"/>
+    <!-- Head -->
+    <rect x="65" y="28" width="70" height="50" rx="14" fill="#1E0845" stroke="#8B5CF6" stroke-width="2"/>
+    <!-- Eyes -->
+    <rect x="75" y="42" width="18" height="14" rx="5" fill="#00A3AD" opacity="0.9"/>
+    <rect x="107" y="42" width="18" height="14" rx="5" fill="#00A3AD" opacity="0.9"/>
+    <rect x="80" y="46" width="8" height="6" rx="2" fill="white"/>
+    <rect x="112" y="46" width="8" height="6" rx="2" fill="white"/>
+    <!-- Antenna -->
+    <line x1="100" y1="28" x2="100" y2="14" stroke="#8B5CF6" stroke-width="2"/>
+    <circle cx="100" cy="11" r="5" fill="#E87722"/>
+    <!-- Signal waves from antenna -->
+    <path d="M88 14 Q90 8 92 14" stroke="#E87722" stroke-width="1.5" fill="none" opacity="0.6"/>
+    <path d="M108 14 Q110 8 112 14" stroke="#E87722" stroke-width="1.5" fill="none" opacity="0.6"/>
+    <!-- Mouth -->
+    <path d="M82 63 Q100 70 118 63" stroke="#8B5CF6" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Legs -->
+    <rect x="72" y="133" width="20" height="20" rx="6" fill="#1E0845" stroke="#8B5CF6" stroke-width="1.5"/>
+    <rect x="108" y="133" width="20" height="20" rx="6" fill="#1E0845" stroke="#8B5CF6" stroke-width="1.5"/>
+  </svg>
+
+  <h2 style="color:white">Epic <span>Agent Factory</span></h2>
+  <p class="sub">The Frontier of AI-Augmented Transitional Care</p>
+  <div class="badge">FY27 Strategic Investment Proposal</div>
+  <p>Phases 1 and 2 deploy AI as a decision support layer. Agent Factory is the next evolution: AI that <strong style="color:#D4AAFF">reasons, decides, and executes across workflows autonomously</strong> — with full governance, logging, and Epic-native audit trails built in.</p>
+
+  <div class="factory-features">
+    <div class="ff-card">
+      <h4>Agent Builder</h4>
+      <p>Drag-and-drop interface. Build custom agentic workflows without writing code.</p>
+    </div>
+    <div class="ff-card">
+      <h4>Native Epic Tools</h4>
+      <p>Agents can schedule appointments, send messages, complete documentation across Epic.</p>
+    </div>
+    <div class="ff-card">
+      <h4>Knowledge Bases</h4>
+      <p>Upload your organization's policies so agents reason against your actual protocols.</p>
+    </div>
+    <div class="ff-card">
+      <h4>Governance & Audit</h4>
+      <p>Built-in transparency, logging, and audit trails. Operationally usable output.</p>
+    </div>
+    <div class="ff-card">
+      <h4>Epic Agent Integration</h4>
+      <p>Custom agents can invoke Emmie, Art, Penny, and other Epic agents in workflows.</p>
+    </div>
+    <div class="ff-card">
+      <h4>No Shadow IT Risk</h4>
+      <p>Connected through Nebula on your existing Epic Cloud — same security framework.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: AGENT USE CASES -->
+<section style="background:var(--midblue)">
+  <div class="sec-label">Agent Use Cases</div>
+  <h2>Proposed Agents: Readmission Prevention</h2>
+  <p>Custom agents buildable in FY27 using Agent Factory's drag-and-drop interface — no code required.</p>
+
+  <div class="agent-cards">
+
+    <div class="agent-card">
+      <div class="agent-card-head">
+        <div class="agent-num">1</div>
+        <h3>Discharge Readiness Agent</h3>
+      </div>
+      <div class="agent-card-body">
+        <div class="agent-trigger">Trigger</div>
+        <p class="agent-trigger-text">Attending initiates discharge planning for any inpatient</p>
+        <div class="agent-actions-label">Agent Actions</div>
+        <ul class="agent-actions">
+          <li>Reviews Inpatient Insights, SDOH flags, open consults, and med changes</li>
+          <li>Checks whether follow-up is scheduled and PCP is identified</li>
+          <li>Generates draft PCP Transition Summary for care manager review</li>
+          <li>Flags unresolved items to TCM workqueue (no PCP, transport barrier, complex meds)</li>
+        </ul>
+        <div class="agent-impact">Closes pre-discharge gaps before patient leaves — the highest-leverage readmission prevention window</div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-card-head">
+        <div class="agent-num">2</div>
+        <h3>Post-Discharge Monitoring Agent</h3>
+      </div>
+      <div class="agent-card-body">
+        <div class="agent-trigger">Trigger</div>
+        <p class="agent-trigger-text">48 hours post-discharge, risk score above threshold</p>
+        <div class="agent-actions-label">Agent Actions</div>
+        <ul class="agent-actions">
+          <li>Queries whether follow-up appointment was kept</li>
+          <li>Triggers Emmie outbound call with organization's protocols as knowledge base</li>
+          <li>Escalates to care manager workqueue if no response within 24 hours</li>
+          <li>Logs all actions and reasoning for quality reporting and audit</li>
+        </ul>
+        <div class="agent-impact">Closes the 48-hour gap where most preventable readmissions begin to develop</div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-card-head">
+        <div class="agent-num">3</div>
+        <h3>SDOH Navigation Agent</h3>
+      </div>
+      <div class="agent-card-body">
+        <div class="agent-trigger">Trigger</div>
+        <p class="agent-trigger-text">SDOH barrier flagged via Extract SDOH from Notes</p>
+        <div class="agent-actions-label">Agent Actions</div>
+        <ul class="agent-actions">
+          <li>Identifies specific barrier: transportation, food, housing, medication cost, caregiver</li>
+          <li>Queries community resource knowledge base for relevant programs</li>
+          <li>Drafts referral or resource connection message for care manager approval</li>
+          <li>Documents SDOH intervention for continuity and risk adjustment coding</li>
+        </ul>
+        <div class="agent-impact">Converts SDOH detection into action — the gap between flag and follow-through</div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-card-head">
+        <div class="agent-num">4</div>
+        <h3>Risk Dashboard Escalation Agent</h3>
+      </div>
+      <div class="agent-card-body">
+        <div class="agent-trigger">Trigger</div>
+        <p class="agent-trigger-text">Morning run — any patient on TCM list meeting escalation criteria</p>
+        <div class="agent-actions-label">Agent Actions</div>
+        <ul class="agent-actions">
+          <li>Reviews overnight changes: ED visit, missed follow-up, urgent message</li>
+          <li>Re-scores risk and re-prioritizes TCM workqueue with updated information</li>
+          <li>Generates morning briefing summary for care management supervisor</li>
+          <li>Auto-escalates critical cases to care manager inbox with reasoning attached</li>
+        </ul>
+        <div class="agent-impact">Turns static reporting into dynamic real-time triage</div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-card-head">
+        <div class="agent-num">5</div>
+        <h3>PCP Brief Delivery Agent</h3>
+      </div>
+      <div class="agent-card-body">
+        <div class="agent-trigger">Trigger</div>
+        <p class="agent-trigger-text">Discharge order signed, community PCP identified</p>
+        <div class="agent-actions-label">Agent Actions</div>
+        <ul class="agent-actions">
+          <li>Retrieves AI-drafted Hospital Course, SDOH flags, medication changes</li>
+          <li>Formats PCP Transition Summary using organizational template</li>
+          <li>Delivers via Epic Direct Messaging; flags undeliverable cases for manual fax</li>
+          <li>Confirms delivery and documents in patient record</li>
+        </ul>
+        <div class="agent-impact">Automates PCP communication that currently depends entirely on manual care manager action</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Working with Epic agents -->
+  <div style="margin-top:1.5rem">
+    <div class="sec-label">Built-in Integration</div>
+    <h3 style="margin-bottom:0.5rem">Working Alongside Epic's Existing Agents</h3>
+    <p style="margin-bottom:1rem">Custom agents can invoke Epic's existing AI agents — dramatically accelerating capability.</p>
+
+    <div class="epic-agents">
+      <div class="epic-agent">
+        <div class="epic-agent-head" style="background:var(--teal)">Emmie — Outbound Calls</div>
+        <div class="epic-agent-body"><p>The Post-Discharge Monitoring Agent triggers Emmie to call non-affiliated patients — with your organization's heart failure or readmission protocols loaded as the knowledge base. Emmie handles the call; the agent logs the outcome and escalates if needed.</p></div>
+      </div>
+      <div class="epic-agent">
+        <div class="epic-agent-head" style="background:var(--navy)">Art — In Basket Summarization</div>
+        <div class="epic-agent-body"><p>The Risk Dashboard Escalation Agent invokes Art to summarize inbound patient messages before routing to a care manager — so they see a structured brief with relevant chart context, not a raw message.</p></div>
+      </div>
+      <div class="epic-agent">
+        <div class="epic-agent-head" style="background:var(--orange)">Penny — Coding & Documentation</div>
+        <div class="epic-agent-body"><p>SDOH documentation generated by the SDOH Navigation Agent routes through Penny for proper risk adjustment coding — directly supporting VBC performance without additional coder review time.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: FY27 RECOMMENDATION -->
+<section id="recommendation">
+  <div class="sec-label">FY27 Investment</div>
+  <h2>Recommendation: Fund Agent Factory with Epic</h2>
+
+  <div class="fy27-box">
+    <p><strong>This organization should formally explore and fund Agent Factory access and implementation as part of the FY27 strategic AI investment plan.</strong></p>
+    <p>Phases 1 and 2 deploy available tools and deliver measurable readmission impact. Agent Factory is what takes a health system from <em>using AI tools</em> to <em>operating AI systems</em> — workflows that reason, act, and close loops without requiring a human touch at every step.</p>
+    <p>Factory is natively integrated with Epic — same security, privacy, and compliance framework. No new vendor. No new data agreement. No shadow IT risk. It is an extension of infrastructure already in operation.</p>
+  </div>
+
+  <div class="himss-callout">
+    <p>🏆 <strong style="color:var(--orange)">The organizations that build and deploy custom agents in FY27 will be positioned as national models for AI-augmented care delivery.</strong> The organizations that act in 2026–2027 will be presenting at HIMSS and Epic UGM 2028.</p>
+  </div>
+
+  <div class="sec-label">Next Steps</div>
+  <div class="next-steps">
+    <div class="next-step">
+      <div class="ns-num">1</div>
+      <div>
+        <h4>Contact Epic BFF</h4>
+        <p>Confirm eligibility timeline for Agent Factory access (launched Jan 2026 for Operational Services customers).</p>
+      </div>
+    </div>
+    <div class="next-step">
+      <div class="ns-num">2</div>
+      <div>
+        <h4>Email Factory@epic.com</h4>
+        <p>Request product overview and roadmap session with Physician Informatics and IT leadership.</p>
+      </div>
+    </div>
+    <div class="next-step">
+      <div class="ns-num">3</div>
+      <div>
+        <h4>Identify FY27 Budget Vehicle</h4>
+        <p>Likely requires Operational Services agreement or add-on — Finance and IT alignment needed for planning cycle.</p>
+      </div>
+    </div>
+    <div class="next-step">
+      <div class="ns-num">4</div>
+      <div>
+        <h4>Designate Agent Builder Owners</h4>
+        <p>Drag-and-drop interface designed for clinical informaticists — not developers. Identify 1–2 physician builders to own agent development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 9: ROADMAP -->
+<section id="roadmap" style="background:var(--midblue)">
+  <div class="sec-label">The Plan</div>
+  <h2>Full Implementation Roadmap</h2>
+
+  <div class="roadmap">
+    <div class="phase-card">
+      <div class="phase-head" style="background:var(--teal)">
+        <h3>Phase 1</h3>
+        <div class="timing">Now → 6 Months &nbsp;·&nbsp; Activate Epic Gen AI Core Stack</div>
+      </div>
+      <div class="phase-body">
+        <ul>
+          <li>Activate: Inpatient Insights, Synopsis Insights, Extract SDOH from Notes</li>
+          <li>Deploy: Draft Hospital Course, Draft Patient Instructions, TOC Management Insights</li>
+          <li>Enable: Dashboard Insights, Context-Driven In Basket Insights, Referral Consult Insights</li>
+          <li>Establish baseline 30-day readmission rate by patient segment</li>
+          <li>Design PCP Transition Summary workflow using existing AI tools</li>
+          <li>Run Prompt Engineering Testbed to optimize discharge documentation quality</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-head" style="background:var(--navy)">
+        <h3>Phase 2</h3>
+        <div class="timing">6–12 Months &nbsp;·&nbsp; Risk Dashboard + TCM Workflow Build</div>
+      </div>
+      <div class="phase-body">
+        <ul>
+          <li>Confirm readmission risk model (LACE or Epic native) with analytics team</li>
+          <li>Build Reporting Workbench list view with risk score, SDOH flags, PCP/follow-up gaps</li>
+          <li>Enable Dashboard Insights on completed list view — automate morning briefings</li>
+          <li>Connect dashboard to TCM outreach workqueue for automated prioritization</li>
+          <li>Explore Epic Direct Messaging for structured summary delivery to community PCPs</li>
+          <li>Begin Agent Factory access conversations with Epic BFF and Factory@epic.com</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-head" style="background:var(--purple)">
+        <h3>Phase 3 — FY27 Investment</h3>
+        <div class="timing">12–24+ Months &nbsp;·&nbsp; Agent Factory & Agentic Evolution</div>
+      </div>
+      <div class="phase-body" style="background:var(--plight)">
+        <ul>
+          <li>Deploy Discharge Readiness Agent — closes pre-discharge gaps automatically</li>
+          <li>Deploy Post-Discharge Monitoring Agent with Emmie outbound call integration</li>
+          <li>Deploy SDOH Navigation Agent — converts detection into resource connection action</li>
+          <li>Deploy Risk Dashboard Escalation Agent — real-time re-prioritization</li>
+          <li>Automate PCP brief delivery via PCP Brief Delivery Agent + Direct Messaging</li>
+          <li>Evaluate Microsoft Copilot operational intelligence layer (pending data governance approval)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="closing">
+    <p>"The goal is not replacing clinicians with AI — it is scaling human expertise through AI-assisted and agentic transitional care, ensuring every patient, whether known to the system or arriving as a stranger, receives coordinated, intelligent, and timely support.<br><br>The tools to begin this transformation exist today. The agentic frontier is within reach in FY27."</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>AI-Enabled Readmission Prevention Strategy &nbsp;·&nbsp; May 2026</p>
+  <p style="margin-top:0.5rem">Epic Gen AI · Agent Factory · Value-Based Care</p>
+  <p style="margin-top:0.75rem">
+    <a href="https://docs.epic.com" target="_blank">Epic Documentation</a> &nbsp;·&nbsp;
+    <a href="mailto:Factory@epic.com">Factory@epic.com</a>
+  </p>
+</footer>
+
+<script>
+  // Smooth scroll indicator for TOC
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const tocLinks = document.querySelectorAll('.toc a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.style.background = '';
+          link.style.color = '#D6EEF2';
+          link.style.borderColor = 'rgba(255,255,255,0.15)';
+          if (link.getAttribute('href') === '#' + entry.target.id) {
+            link.style.background = 'var(--teal)';
+            link.style.color = 'white';
+            link.style.borderColor = 'var(--teal)';
+          }
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Animate cards on scroll
+  const animateOnScroll = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.workflow-card, .cap-card, .agent-card, .dash-step, .phase-card, .next-step').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    animateOnScroll.observe(el);
+  });
+</script>
+</body>
+</html>
